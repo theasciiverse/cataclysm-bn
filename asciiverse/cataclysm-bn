@@ -23,9 +23,14 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/cataclysm-bn
 mkdir -p "$state" || exit 1
 
 # macOS: the curses libraries ship beside the game (upstream's own app
-# starts it the same way); Linux finds them through the binary's RUNPATH
+# starts it the same way); Linux finds them through the binary's RUNPATH.
+# The bundled ncurses looks for terminal descriptions only where it was
+# built, so add the system's own; the empty first entry keeps its default.
 case $(uname -s) in
-  Darwin) DYLD_LIBRARY_PATH="$here:$here/lib"; export DYLD_LIBRARY_PATH ;;
+  Darwin)
+    DYLD_LIBRARY_PATH="$here:$here/lib"; export DYLD_LIBRARY_PATH
+    TERMINFO_DIRS=${TERMINFO_DIRS-:/usr/share/terminfo}; export TERMINFO_DIRS
+    ;;
 esac
 
 cd "$here" || exit 1

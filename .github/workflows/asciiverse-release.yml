@@ -60,7 +60,7 @@ jobs:
           # the game must start from the script and make the state folder
           sudo apt-get install -y -qq libsqlite3-0 libncursesw6 >/dev/null
           here=$PWD
-          (cd /tmp && script -qec "TERM=xterm LANG=C.UTF-8 HOME=/tmp/h timeout -s KILL 20 $here/stage/cataclysm-bn" /dev/null </dev/null || true) >smoke.log
+          (cd /tmp && script -qec "TERM=xterm-256color LANG=C.UTF-8 HOME=/tmp/h timeout -s KILL 20 $here/stage/cataclysm-bn" /dev/null </dev/null || true) >smoke.log
           ls /tmp/h/.local/state/cataclysm-bn/config/options.json || { tail -c 2000 smoke.log; exit 1; }
 
       - name: Package
@@ -106,7 +106,7 @@ jobs:
         if: matrix.target == 'aarch64-apple-darwin'
         run: |
           here=$PWD
-          (cd /tmp && script -q /dev/null sh -c "TERM=xterm LANG=en_US.UTF-8 HOME=/tmp/h $here/stage/cataclysm-bn & p=\$!; sleep 20; kill -9 \$p" </dev/null || true) >smoke.log
+          (cd /tmp && script -q /dev/null sh -c "TERM=xterm-256color LANG=en_US.UTF-8 HOME=/tmp/h $here/stage/cataclysm-bn & p=\$!; sleep 20; kill -9 \$p" </dev/null || true) >smoke.log
           ls /tmp/h/.local/state/cataclysm-bn/config/options.json || { tail -c 2000 smoke.log; exit 1; }
 
       - name: Package

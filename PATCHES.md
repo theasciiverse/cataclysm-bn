@@ -45,7 +45,11 @@ and the sums in the workflow, and tag `v<release>-av.1`.
   all go to the state folder; upstream's default is `~/.cataclysm-bn` on
   Linux and `~/Library/Application Support/Cataclysm-BN` on macOS. On
   macOS it sets `DYLD_LIBRARY_PATH` to the game's folder, as upstream's
-  own app does, for the curses libraries shipped there. The game itself
+  own app does, for the curses libraries shipped there, and adds the
+  system's `/usr/share/terminfo` to `TERMINFO_DIRS` (unless it is already
+  set): the bundled ncurses looks for terminal descriptions only where it
+  was built, so on a Mac without that folder it stopped with "cannot
+  initialize terminal type". The game itself
   is renamed `cataclysm-bn-curses`.
 - **Linux: debug information stripped** from the game (`strip`): upstream
   ships it with full debug information, 386 MB; stripped it is 96 MB and
