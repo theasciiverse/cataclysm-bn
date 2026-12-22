@@ -15,8 +15,9 @@ genre = "roguelike"
 name = "Asciiverse"
 url = "https://asciiverse.sh"
 
-# upstream's official curses builds of v0.13.0 (2026-09-25), unchanged; our
-# start script and what is left out in PATCHES.md
+# upstream's official curses builds of v0.14.0 (2026-12-15), unchanged, and
+# on Windows the curses edition built from its source; our start script and
+# what is left out in PATCHES.md
 [upstream]
 name = "Cataclysm: Bright Nights contributors"
 url = "https://github.com/cataclysmbn/Cataclysm-BN"

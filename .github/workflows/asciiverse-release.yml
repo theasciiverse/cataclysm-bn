@@ -9,9 +9,14 @@
 # and PATCHES.md (asciiverse/stage.sh). Upstream's files are downloaded
 # from its release and checked against the sha256 sums pinned here.
 #
-# Tags look like v0.13.0-av.1: the upstream release, then our packaging
+# Tags look like v0.14.0-av.1: the upstream release, then our packaging
 # release. Linux x86_64 (upstream builds no curses edition for arm64 Linux
-# or Windows) and macOS x86_64 and arm64.
+# or Windows) and macOS x86_64 and arm64 (upstream's universal build, one
+# architecture kept per archive). Windows x86-64 is built here from
+# upstream's source at the tag (commit pinned below) in MSYS2 UCRT64, with
+# MSYS2's ncurses drawing in the Windows console, and zipped as
+# cataclysm-bn-x86_64-pc-windows-msvc.zip with asciiverse/launcher.c as the
+# start program.
 
 name: asciiverse-release
 
@@ -27,8 +32,9 @@ on:
 env:
   ID: cataclysm-bn
   TAG: ${{ inputs.tag || github.ref_name }}
-  UPSTREAM: v0.13.0
-  BASE: https://github.com/cataclysmbn/Cataclysm-BN/releases/download/v0.13.0
+  UPSTREAM: v0.14.0
+  BASE: https://github.com/cataclysmbn/Cataclysm-BN/releases/download/v0.14.0
+  SOURCE_COMMIT: 5bee3200b3d6c2bc4abf42a4238ed1eae61e09c4
 
 permissions:
   contents: write
@@ -38,8 +44,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       TARGET: x86_64-unknown-linux-gnu
-      FILE: cbn-linux-curses-x64-v0.13.0.tar.gz
-      SHA256: 73c26b9984f63e349823164abc05433746a05ce42f74645f03fa79d52483e10c
+      FILE: cbn-linux-curses-x64-v0.14.0.tar.gz
+      SHA256: b632913eebad267465aec51945f54fdf44cb6340b5e750f33e89c0fac4918cda
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,11 +85,13 @@ jobs:
       matrix:
         include:
           - target: x86_64-apple-darwin
-            file: cbn-osx-curses-x64-v0.13.0.dmg
-            sha256: e4acfbc78e1bd533767dde3d1950e236da7ea292dd079629d9a2ab25d9579e52
+            arch: x86_64
+            file: cbn-osx-curses-universal-v0.14.0.dmg
+            sha256: 23bc7bdb7c993792bff158ad2669cd2dca511e2e2ab1d45eb7caea0afa41d5a5
           - target: aarch64-apple-darwin
-            file: cbn-osx-curses-arm-v0.13.0.dmg
-            sha256: 26a15505bfbfce1c892142521eb017f6c26bd64e66235774f3a8b8422cd592bf
+            arch: arm64
+            file: cbn-osx-curses-universal-v0.14.0.dmg
+            sha256: 23bc7bdb7c993792bff158ad2669cd2dca511e2e2ab1d45eb7caea0afa41d5a5
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -98,9 +106,10 @@ jobs:
 
       - name: Stage
         run: |
-          sh asciiverse/stage.sh "$RUNNER_TEMP/dmg/Cataclysm.app/Contents/Resources" macos
+          ARCH=${{ matrix.arch }} sh asciiverse/stage.sh "$RUNNER_TEMP/dmg/Cataclysm.app/Contents/Resources" macos
           hdiutil detach "$RUNNER_TEMP/dmg"
           file stage/cataclysm-bn-curses
+          codesign --verify --verbose stage/cataclysm-bn-curses || true
 
       - name: Smoke test
         if: matrix.target == 'aarch64-apple-darwin'
@@ -119,8 +128,92 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-ncurses
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-gettext-tools
+
+      - name: Upstream's source
+        run: |
+          git clone -q --depth 1 --branch "$UPSTREAM" https://github.com/cataclysmbn/Cataclysm-BN.git src
+          test "$(git -C src rev-parse HEAD)" = "$SOURCE_COMMIT"
+
+      - name: Build
+        run: |
+          cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON \
+            -DCURSES=ON -DTILES=OFF -DSOUND=OFF -DTESTS=OFF -DLANGUAGES=all \
+            -DBACKTRACE=OFF -DLIBBACKTRACE=OFF -DCATA_CCACHE=OFF -DCATA_FORMAT_TARGETS=OFF \
+            -DLUA_DOCS_ON_BUILD=OFF -DBUILD_SHADERCROSS=OFF -DCATA_WINDOWS_LAVAPIPE=OFF \
+            -DDYNAMIC_LINKING=ON
+          cmake --build build -j4
+          mkdir -p src/lang/mo
+          cmake --install build --prefix "$PWD/up"
+          ls up
+
+      - name: Stage and start program
+        run: |
+          rm -rf stage && mkdir -p stage
+          cp -R up/data stage/
+          [ -d up/lang ] && cp -R up/lang stage/
+          [ -d src/lang/mo ] && [ ! -d stage/lang/mo ] && mkdir -p stage/lang && cp -R src/lang/mo stage/lang/
+          rm -rf stage/data/mods/Monster_Girls
+          exe=$(ls up/cataclysm-bn.exe up/bin/cataclysm-bn.exe 2>/dev/null | head -1)
+          strip -o stage/cataclysm-bn-curses.exe "$exe"
+          # the MSYS2 DLLs it needs (ncurses, SDL3, sqlite, zlib, the C++ runtime), beside it
+          ldd stage/cataclysm-bn-curses.exe | awk '$3 ~ /^\/ucrt64\// { print $3 }' | xargs -r -I{} cp {} stage/
+          gcc -O2 -s -municode -o stage/cataclysm-bn.exe asciiverse/launcher.c
+          cp src/VERSION.txt stage/ 2>/dev/null || true
+          cp asciiverse/LICENSE.txt asciiverse/LICENSE-OFL-Terminus-Font.txt README.md PATCHES.md stage/
+          ls stage
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          # the game must start from the start program and make the state folder
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\h"
+          New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+          $p = Start-Process -FilePath stage\cataclysm-bn.exe -PassThru
+          Start-Sleep -Seconds 30
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Get-Process cataclysm-bn-curses -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-ChildItem -Recurse "$env:LOCALAPPDATA\cataclysm-bn" | Select-Object -First 20 | Format-Table FullName
+          if (-not (Test-Path "$env:LOCALAPPDATA\cataclysm-bn\config\options.json")) { exit 1 }
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          (cd stage && zip -qr "../dist/$ID-x86_64-pc-windows-msvc.zip" .)
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x86_64-pc-windows-msvc
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
@@ -138,5 +231,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Cataclysm: Bright Nights $TAG" \
-                 --notes "Cataclysm: Bright Nights $UPSTREAM by the Cataclysm: Bright Nights contributors (github.com/cataclysmbn/Cataclysm-BN), upstream's official curses (terminal) builds with a start script that keeps the player's files in the state folder, for the Asciiverse catalog. See PATCHES.md."
+                 --notes "Cataclysm: Bright Nights $UPSTREAM by the Cataclysm: Bright Nights contributors (github.com/cataclysmbn/Cataclysm-BN), upstream's official curses (terminal) builds for Linux and macOS, Windows built from upstream's source, with a start script that keeps the player's files in the state folder, for the Asciiverse catalog. See PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
