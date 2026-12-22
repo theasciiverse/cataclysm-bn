@@ -7,7 +7,7 @@
  * then draws through the Windows console instead of looking for a terminal
  * description it does not ship.
  *
- *   gcc -O2 -s -municode -o cataclysm-bn.exe asciiverse/launcher.c
+ *   clang -O2 -s -municode -o cataclysm-bn.exe asciiverse/launcher.c
  */
 #include <windows.h>
 #include <stdio.h>

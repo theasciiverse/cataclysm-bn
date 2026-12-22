@@ -13,7 +13,7 @@
 # release. Linux x86_64 (upstream builds no curses edition for arm64 Linux
 # or Windows) and macOS x86_64 and arm64 (upstream's universal build, one
 # architecture kept per archive). Windows x86-64 is built here from
-# upstream's source at the tag (commit pinned below) in MSYS2 UCRT64, with
+# upstream's source at the tag (commit pinned below) in MSYS2 CLANG64, with
 # MSYS2's ncurses drawing in the Windows console, and zipped as
 # cataclysm-bn-x86_64-pc-windows-msvc.zip with asciiverse/launcher.c as the
 # start program.
@@ -141,19 +141,19 @@ jobs:
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: UCRT64
+          msystem: CLANG64
           update: false
           install: >-
             git zip
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-cmake
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-pkgconf
-            mingw-w64-ucrt-x86_64-ncurses
-            mingw-w64-ucrt-x86_64-sdl3
-            mingw-w64-ucrt-x86_64-sqlite3
-            mingw-w64-ucrt-x86_64-zlib
-            mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-cmake
+            mingw-w64-clang-x86_64-ninja
+            mingw-w64-clang-x86_64-pkgconf
+            mingw-w64-clang-x86_64-ncurses
+            mingw-w64-clang-x86_64-sdl3
+            mingw-w64-clang-x86_64-sqlite3
+            mingw-w64-clang-x86_64-zlib
+            mingw-w64-clang-x86_64-gettext-tools
 
       - name: Upstream's source
         run: |
@@ -194,10 +194,10 @@ jobs:
           [ -d src/lang/mo ] && [ ! -d stage/lang/mo ] && mkdir -p stage/lang && cp -R src/lang/mo stage/lang/
           rm -rf stage/data/mods/Monster_Girls
           exe=$(ls up/cataclysm-bn.exe up/bin/cataclysm-bn.exe 2>/dev/null | head -1)
-          strip -o stage/cataclysm-bn-curses.exe "$exe"
+          llvm-strip -o stage/cataclysm-bn-curses.exe "$exe"
           # the MSYS2 DLLs it needs (ncurses, SDL3, sqlite, zlib, the C++ runtime), beside it
-          ldd stage/cataclysm-bn-curses.exe | awk '$3 ~ /^\/ucrt64\// { print $3 }' | xargs -r -I{} cp {} stage/
-          gcc -O2 -s -municode -o stage/cataclysm-bn.exe asciiverse/launcher.c
+          ldd stage/cataclysm-bn-curses.exe | awk '$3 ~ /^\/clang64\// { print $3 }' | xargs -r -I{} cp {} stage/
+          clang -O2 -s -municode -o stage/cataclysm-bn.exe asciiverse/launcher.c
           cp src/VERSION.txt stage/ 2>/dev/null || true
           cp asciiverse/LICENSE.txt asciiverse/LICENSE-OFL-Terminus-Font.txt README.md PATCHES.md stage/
           ls stage
