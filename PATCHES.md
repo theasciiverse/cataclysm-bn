@@ -41,7 +41,7 @@ the file names and the sums in the workflow, and tag `v<release>-av.1`.
 
 ## Windows, built from source
 
-On a GitHub Windows runner in MSYS2 CLANG64 (clang, CMake, Ninja; clang as in upstream's own Linux builds, since gcc rejects its code), the
+On a GitHub Windows runner in MSYS2 UCRT64 (clang with GCC's C++ library, CMake, Ninja: gcc rejects upstream's code, and its Windows code outside MSVC needs GCC's library), the
 curses edition (`CURSES=ON`, no tiles, no sound, no tests, all
 translations), linked to MSYS2's ncurses, which draws in the Windows
 console, and to SDL3 core, which the game links in every edition since
