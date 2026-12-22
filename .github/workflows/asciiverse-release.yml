@@ -92,7 +92,7 @@ jobs:
             arch: arm64
             file: cbn-osx-curses-universal-v0.14.0.dmg
             sha256: 23bc7bdb7c993792bff158ad2669cd2dca511e2e2ab1d45eb7caea0afa41d5a5
-    runs-on: macos-15
+    runs-on: macos-15-intel  # repackaging only; ARM runners were short (2026-12-22)
     steps:
       - uses: actions/checkout@v4
         with:

@@ -22,7 +22,7 @@ index a515499..f623ead 100644
  #include <array>
  #include <string>
 diff --git a/src/game.cpp b/src/game.cpp
-index ed91b2f..889dafa 100644
+index ed91b2f..ea6d92e 100644
 --- a/src/game.cpp
 +++ b/src/game.cpp
 @@ -567,7 +567,7 @@ void game::load_static_data()
@@ -52,6 +52,15 @@ index ed91b2f..889dafa 100644
      TERMX = get_terminal_width();
      TERMY = get_terminal_height();
  
+@@ -3723,7 +3723,7 @@ std::pair<tripoint_rel_ms, tripoint_rel_ms> game::mouse_edge_scrolling( input_co
+     ( void ) ctxt;
+     ( void ) speed;
+     ( void ) iso;
+-#if (defined TILES || defined _WIN32 || defined WINDOWS)
++#if (defined TILES || defined CATA_WINCURSE)
+     const auto event = ctxt.get_raw_input();
+     auto now = std::chrono::steady_clock::now();
+     const auto throttled = now < last_mouse_edge_scroll + std::chrono::milliseconds( rate );
 diff --git a/src/input.cpp b/src/input.cpp
 index aac532c..d3f0191 100644
 --- a/src/input.cpp
@@ -147,6 +156,19 @@ index b8f2504..cb8fe57 100644
      if( terminal_size_changed ) {
          int scaling_factor = get_scaling_factor();
          int TERMX = ::get_option<int>( "TERMINAL_X" );
+diff --git a/src/overmap/overmap_ui.cpp b/src/overmap/overmap_ui.cpp
+index cfb5291..6a18cc8 100644
+--- a/src/overmap/overmap_ui.cpp
++++ b/src/overmap/overmap_ui.cpp
+@@ -2087,7 +2087,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
+     do {
+ 
+         ui_manager::redraw();
+-#if (defined TILES || defined _WIN32 || defined WINDOWS)
++#if (defined TILES || defined CATA_WINCURSE)
+         int scroll_timeout = get_option<int>("EDGE_SCROLL");
+         // If EDGE_SCROLL is disabled, it will have a value of -1.
+         // blinking won't work if handle_input() is passed a negative integer.
 diff --git a/src/wincurse.cpp b/src/wincurse.cpp
 index d59ff99..7c31ae5 100644
 --- a/src/wincurse.cpp
