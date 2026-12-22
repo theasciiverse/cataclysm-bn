@@ -112,7 +112,7 @@ jobs:
           codesign --verify --verbose stage/cataclysm-bn-curses || true
 
       - name: Smoke test
-        if: matrix.target == 'aarch64-apple-darwin'
+        if: matrix.target == 'x86_64-apple-darwin'  # the one these Intel runners can run
         run: |
           here=$PWD
           (cd /tmp && script -q /dev/null sh -c "TERM=xterm-256color LANG=en_US.UTF-8 HOME=/tmp/h $here/stage/cataclysm-bn & p=\$!; sleep 20; kill -9 \$p" </dev/null || true) >smoke.log
