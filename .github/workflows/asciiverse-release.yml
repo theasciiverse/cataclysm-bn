@@ -203,7 +203,8 @@ jobs:
           [ -d up/lang ] && cp -R up/lang stage/
           [ -d src/lang/mo ] && [ ! -d stage/lang/mo ] && mkdir -p stage/lang && cp -R src/lang/mo stage/lang/
           rm -rf stage/data/mods/Monster_Girls
-          exe=$(ls up/cataclysm-bn.exe up/bin/cataclysm-bn.exe 2>/dev/null | head -1)
+          # (not ls: under pipefail its status 2 for the missing one ended the step)
+          exe=up/cataclysm-bn.exe; [ -f "$exe" ] || exe=up/bin/cataclysm-bn.exe
           strip -o stage/cataclysm-bn-curses.exe "$exe"
           # the MSYS2 DLLs it needs (ncurses, SDL3, sqlite, zlib, the C++ runtime), beside it
           ldd stage/cataclysm-bn-curses.exe | awk '$3 ~ /^\/ucrt64\// { print $3 }' | xargs -r -I{} cp {} stage/
