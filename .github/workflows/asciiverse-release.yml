@@ -151,6 +151,7 @@ jobs:
             git zip
             mingw-w64-ucrt-x86_64-clang
             mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-lld
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-pkgconf
@@ -185,7 +186,7 @@ jobs:
       - name: Build
         run: |
           export CPATH="$MINGW_PREFIX/include/ncursesw"
-          cmake -S src -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON \
+          cmake -S src -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON \
             -DCURSES=ON -DTILES=OFF -DSOUND=OFF -DTESTS=OFF -DLANGUAGES=all \
             -DBACKTRACE=OFF -DLIBBACKTRACE=OFF -DCATA_CCACHE=OFF -DCATA_FORMAT_TARGETS=OFF \
             -DLUA_DOCS_ON_BUILD=OFF -DBUILD_SHADERCROSS=OFF -DCATA_WINDOWS_LAVAPIPE=OFF \
