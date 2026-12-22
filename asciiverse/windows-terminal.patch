@@ -1,3 +1,20 @@
+diff --git a/src/console_win.cpp b/src/console_win.cpp
+new file mode 100644
+index 0000000..458b3a1
+--- /dev/null
++++ b/src/console_win.cpp
+@@ -0,0 +1,11 @@
++// Asciiverse: the curses edition on Windows draws in the console, so the
++// window the IME code (ime.cpp) asks for is the console's. wincurse.cpp and
++// sdltiles.cpp, which define this for their own windows, are not built.
++#if defined(_WIN32) && !defined(TILES) && !defined(CATA_WINCURSE)
++#include "platform_win.h"
++
++HWND getWindowHandle()
++{
++    return GetConsoleWindow();
++}
++#endif
 diff --git a/src/cursesport.cpp b/src/cursesport.cpp
 index 687e1ec..dcd8b05 100644
 --- a/src/cursesport.cpp
@@ -84,7 +101,7 @@ index aac532c..d3f0191 100644
  bool gamepad_available()
  {
 diff --git a/src/ncurses_def.cpp b/src/ncurses_def.cpp
-index a7463d2..0296566 100644
+index a7463d2..508b6a5 100644
 --- a/src/ncurses_def.cpp
 +++ b/src/ncurses_def.cpp
 @@ -1,4 +1,4 @@

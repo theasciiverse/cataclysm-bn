@@ -62,7 +62,10 @@ tiles" as "wincurse" asks for `CATA_WINCURSE` instead, which is never
 defined (15 lines in nine files), and `ncurses_def.cpp` has no
 `<langinfo.h>` on Windows: a stand-in `nl_langinfo()` there answers
 "UTF-8", which the console's wide-character drawing is, so the start-up
-UTF-8 check passes unchanged.
+UTF-8 check passes unchanged. A new `src/console_win.cpp` gives the IME
+code (`ime.cpp`) the console's window from `GetConsoleWindow()`, since
+the two files that define `getWindowHandle()` for their own windows
+(wincurse and tiles) are not built.
 
 ## What we change in the package
 
