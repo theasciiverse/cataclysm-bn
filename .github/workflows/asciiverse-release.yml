@@ -160,6 +160,20 @@ jobs:
           git clone -q --depth 1 --branch "$UPSTREAM" https://github.com/cataclysmbn/Cataclysm-BN.git src
           test "$(git -C src rev-parse HEAD)" = "$SOURCE_COMMIT"
 
+      - name: Upstream's precompiled shaders
+        env:
+          FILE: cbn-linux-curses-x64-v0.14.0.tar.gz
+          SHA256: b632913eebad267465aec51945f54fdf44cb6340b5e750f33e89c0fac4918cda
+        run: |
+          # not in the source: upstream's release builds make them; its
+          # Linux curses build (the same release, checked) carries them
+          curl -fsSL --retry 5 -o up.tar.gz "$BASE/$FILE"
+          echo "$SHA256  up.tar.gz" | sha256sum -c
+          mkdir -p src/data/shaders
+          tar -xzf up.tar.gz --strip-components=3 -C src/data/shaders "cataclysmbn-$UPSTREAM/data/shaders"
+          rm up.tar.gz
+          ls src/data/shaders | wc -l
+
       - name: Build
         run: |
           cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON \

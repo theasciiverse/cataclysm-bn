@@ -47,8 +47,9 @@ translations), linked to MSYS2's ncurses, which draws in the Windows
 console, and to SDL3 core, which the game links in every edition since
 0.14. Upstream's documentation still describes an SDL2 build in MSYS2;
 what is current is in the workflow. Left out of the build: the shader
-compiler (`BUILD_SHADERCROSS=OFF`: the precompiled shaders in
-`data/shaders` are used, as upstream allows) and the Mesa software
+compiler (`BUILD_SHADERCROSS=OFF`: the precompiled shaders are used, as
+upstream allows; they are not in the source, so they are taken from
+upstream's Linux curses build of the same release, checked by its sum) and the Mesa software
 renderer download (`CATA_WINDOWS_LAVAPIPE=OFF`), both for the graphical
 edition. The game's source is not changed. The DLLs it loads from MSYS2
 ship beside it.
