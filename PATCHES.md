@@ -51,8 +51,16 @@ compiler (`BUILD_SHADERCROSS=OFF`: the precompiled shaders are used, as
 upstream allows; they are not in the source, so they are taken from
 upstream's Linux curses build of the same release, checked by its sum) and the Mesa software
 renderer download (`CATA_WINDOWS_LAVAPIPE=OFF`), both for the graphical
-edition. The game's source is not changed. The DLLs it loads from MSYS2
-ship beside it.
+edition. The DLLs it loads from MSYS2 ship beside it.
+
+Upstream's Windows curses edition is not a terminal game: on Windows its
+code takes `wincurse.cpp`, which draws in a window of its own (GDI), in
+place of ncurses. `asciiverse/windows-terminal.patch`, applied to the
+source in the Windows build only, makes Windows take the ncurses path
+as Linux does: every preprocessor test that reads "Windows and not
+tiles" as "wincurse" asks for `CATA_WINCURSE` instead, which is never
+defined (13 lines in eight files), and `ncurses_def.cpp` leaves out
+`<langinfo.h>` and its UTF-8 check on Windows, which has neither.
 
 ## What we change in the package
 

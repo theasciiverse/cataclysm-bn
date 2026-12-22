@@ -160,6 +160,9 @@ jobs:
         run: |
           git clone -q --depth 1 --branch "$UPSTREAM" https://github.com/cataclysmbn/Cataclysm-BN.git src
           test "$(git -C src rev-parse HEAD)" = "$SOURCE_COMMIT"
+          # the terminal edition on Windows: ncurses, as on Linux, in place
+          # of upstream's wincurse (a window of its own); PATCHES.md
+          git -C src apply ../asciiverse/windows-terminal.patch
 
       - name: Upstream's precompiled shaders
         env:
@@ -177,6 +180,7 @@ jobs:
 
       - name: Build
         run: |
+          export CPATH="$MINGW_PREFIX/include/ncursesw"
           cmake -S src -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON \
             -DCURSES=ON -DTILES=OFF -DSOUND=OFF -DTESTS=OFF -DLANGUAGES=all \
             -DBACKTRACE=OFF -DLIBBACKTRACE=OFF -DCATA_CCACHE=OFF -DCATA_FORMAT_TARGETS=OFF \

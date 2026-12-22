@@ -1,0 +1,159 @@
+diff --git a/src/cursesport.cpp b/src/cursesport.cpp
+index 687e1ec..dcd8b05 100644
+--- a/src/cursesport.cpp
++++ b/src/cursesport.cpp
+@@ -1,4 +1,4 @@
+-#if defined(TILES) || defined(_WIN32)
++#if defined(TILES) || defined(CATA_WINCURSE)
+ #include "cursesport.h"
+ 
+ #include <cstdint>
+diff --git a/src/cursesport.h b/src/cursesport.h
+index a515499..f623ead 100644
+--- a/src/cursesport.h
++++ b/src/cursesport.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include <utility>
+-#if defined(TILES) || defined(_WIN32)
++#if defined(TILES) || defined(CATA_WINCURSE)
+ 
+ #include <array>
+ #include <string>
+diff --git a/src/game.cpp b/src/game.cpp
+index ed91b2f..889dafa 100644
+--- a/src/game.cpp
++++ b/src/game.cpp
+@@ -567,7 +567,7 @@ void game::load_static_data()
+     get_distraction_manager().load();
+ }
+ 
+-#if !(defined(_WIN32) || defined(TILES))
++#if !(defined(CATA_WINCURSE) || defined(TILES))
+ // in ncurses_def.cpp
+ void check_encoding();
+ void ensure_term_size();
+@@ -579,7 +579,7 @@ void game_ui::init_ui()
+     static bool first_init = true;
+ 
+     if( first_init ) {
+-#if !(defined(_WIN32) || defined(TILES))
++#if !(defined(CATA_WINCURSE) || defined(TILES))
+         check_encoding();
+ #endif
+ 
+@@ -593,7 +593,7 @@ void game_ui::init_ui()
+     }
+ 
+     // First get TERMX, TERMY
+-#if defined(TILES) || defined(_WIN32)
++#if defined(TILES) || defined(CATA_WINCURSE)
+     TERMX = get_terminal_width();
+     TERMY = get_terminal_height();
+ 
+diff --git a/src/input.cpp b/src/input.cpp
+index aac532c..d3f0191 100644
+--- a/src/input.cpp
++++ b/src/input.cpp
+@@ -76,7 +76,7 @@ static std::string int_to_str( int number )
+ 
+ bool is_mouse_enabled()
+ {
+-#if defined(_WIN32) && !defined(TILES)
++#if defined(CATA_WINCURSE) && !defined(TILES)
+     return false;
+ #else
+     return true;
+@@ -1492,7 +1492,7 @@ void input_manager::wait_for_any_key()
+     }
+ }
+ 
+-#if !(defined(TILES) || defined(_WIN32))
++#if !(defined(TILES) || defined(CATA_WINCURSE))
+ // Also specify that we don't have a gamepad plugged in.
+ bool gamepad_available()
+ {
+diff --git a/src/ncurses_def.cpp b/src/ncurses_def.cpp
+index a7463d2..0296566 100644
+--- a/src/ncurses_def.cpp
++++ b/src/ncurses_def.cpp
+@@ -1,4 +1,4 @@
+-#if !(defined(TILES) || defined(_WIN32))
++#if !(defined(TILES) || defined(CATA_WINCURSE))
+ 
+ // input.h must be include *before* the ncurses header. The latter has some macro
+ // defines that clash with the constants defined in input.h (e.g. KEY_UP).
+@@ -17,7 +17,9 @@
+ #endif
+ 
+ #include <cstring>
++#if !defined(_WIN32)
+ #include <langinfo.h>
++#endif
+ #include <stdexcept>
+ 
+ #include "cursesdef.h"
+@@ -527,6 +529,10 @@ void ensure_term_size()
+ 
+ void check_encoding()
+ {
++#if defined(_WIN32)
++    // no nl_langinfo(); ncurses draws through the console's wide calls
++    return;
++#endif
+     // Check whether LC_CTYPE supports the UTF-8 encoding
+     // and show a warning if it doesn't
+     if( std::strcmp( nl_langinfo( CODESET ), "UTF-8" ) != 0 ) {
+diff --git a/src/ncurses_def.h b/src/ncurses_def.h
+index 82a7e92..ad83483 100644
+--- a/src/ncurses_def.h
++++ b/src/ncurses_def.h
+@@ -1,5 +1,5 @@
+ #pragma once
+-#if !(defined(TILES) || defined(_WIN32))
++#if !(defined(TILES) || defined(CATA_WINCURSE))
+ 
+ #include "hsv_color.h"
+ #include "color_loader.h"
+diff --git a/src/options.cpp b/src/options.cpp
+index b8f2504..cb8fe57 100644
+--- a/src/options.cpp
++++ b/src/options.cpp
+@@ -982,7 +982,7 @@ bool options_manager::cOpt::is_hidden() const
+ 
+         case COPT_POSIX_CURSES_HIDE:
+             // Check if we on windows and using wincurses.
+-#if defined(TILES) || defined(_WIN32)
++#if defined(TILES) || defined(CATA_WINCURSE)
+             return false;
+ #else
+             return true;
+@@ -3571,7 +3571,7 @@ options_manager::PageItem::fmt_tooltip( const Group &group,
+             std::string ret = string_format( "%s #%s",
+                                              opt.getTooltip(),
+                                              opt.getDefaultText() );
+-#if defined(TILES) || defined(_WIN32)
++#if defined(TILES) || defined(CATA_WINCURSE)
+             if( opt_name == "TERMINAL_X" ) {
+                 int new_window_width = 0;
+                 new_window_width = projected_window_width();
+@@ -4106,7 +4106,7 @@ std::string options_manager::show( bool ingame, const bool world_options_only,
+     calendar::set_eternal_season( ::get_option<bool>( "ETERNAL_SEASON" ) );
+     calendar::set_season_length( ::get_option<int>( "SEASON_LENGTH" ) );
+ 
+-#if !defined(__ANDROID__) && (defined(TILES) || defined(_WIN32))
++#if !defined(__ANDROID__) && (defined(TILES) || defined(CATA_WINCURSE))
+     if( terminal_size_changed ) {
+         int scaling_factor = get_scaling_factor();
+         int TERMX = ::get_option<int>( "TERMINAL_X" );
+diff --git a/src/wincurse.cpp b/src/wincurse.cpp
+index d59ff99..7c31ae5 100644
+--- a/src/wincurse.cpp
++++ b/src/wincurse.cpp
+@@ -1,4 +1,4 @@
+-#if !defined(TILES) && defined(_WIN32)
++#if !defined(TILES) && defined(CATA_WINCURSE)
+ #define UNICODE 1
+ #ifndef CMAKE
+ #define _UNICODE 1
