@@ -59,8 +59,10 @@ place of ncurses. `asciiverse/windows-terminal.patch`, applied to the
 source in the Windows build only, makes Windows take the ncurses path
 as Linux does: every preprocessor test that reads "Windows and not
 tiles" as "wincurse" asks for `CATA_WINCURSE` instead, which is never
-defined (15 lines in nine files), and `ncurses_def.cpp` leaves out
-`<langinfo.h>` and its UTF-8 check on Windows, which has neither.
+defined (15 lines in nine files), and `ncurses_def.cpp` has no
+`<langinfo.h>` on Windows: a stand-in `nl_langinfo()` there answers
+"UTF-8", which the console's wide-character drawing is, so the start-up
+UTF-8 check passes unchanged.
 
 ## What we change in the package
 

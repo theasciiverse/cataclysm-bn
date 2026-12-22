@@ -93,27 +93,20 @@ index a7463d2..0296566 100644
  
  // input.h must be include *before* the ncurses header. The latter has some macro
  // defines that clash with the constants defined in input.h (e.g. KEY_UP).
-@@ -17,7 +17,9 @@
+@@ -17,7 +17,13 @@
  #endif
  
  #include <cstring>
 +#if !defined(_WIN32)
  #include <langinfo.h>
++#else
++// no <langinfo.h>; ncurses draws through the console's wide calls, UTF-8
++#define CODESET 0
++static const char *nl_langinfo( int ) { return "UTF-8"; }
 +#endif
  #include <stdexcept>
  
  #include "cursesdef.h"
-@@ -527,6 +529,10 @@ void ensure_term_size()
- 
- void check_encoding()
- {
-+#if defined(_WIN32)
-+    // no nl_langinfo(); ncurses draws through the console's wide calls
-+    return;
-+#endif
-     // Check whether LC_CTYPE supports the UTF-8 encoding
-     // and show a warning if it doesn't
-     if( std::strcmp( nl_langinfo( CODESET ), "UTF-8" ) != 0 ) {
 diff --git a/src/ncurses_def.h b/src/ncurses_def.h
 index 82a7e92..ad83483 100644
 --- a/src/ncurses_def.h
