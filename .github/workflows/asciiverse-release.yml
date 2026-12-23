@@ -16,7 +16,8 @@
 # upstream's source at the tag (commit pinned below) in MSYS2 UCRT64 with clang, with
 # MSYS2's ncurses drawing in the Windows console, and zipped as
 # cataclysm-bn-x86_64-pc-windows-msvc.zip with asciiverse/launcher.c as the
-# start program.
+# start program; Windows ARM64 the same way on windows-11-arm in MSYS2
+# CLANGARM64 (cataclysm-bn-aarch64-pc-windows-msvc.zip).
 
 name: asciiverse-release
 
@@ -129,7 +130,13 @@ jobs:
           path: dist/*
 
   windows:
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, msystem: UCRT64, target: x86_64-pc-windows-msvc }
+          - { runner: windows-11-arm, msystem: CLANGARM64, target: aarch64-pc-windows-msvc }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     defaults:
       run:
@@ -145,21 +152,12 @@ jobs:
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: UCRT64
+          msystem: ${{ matrix.msystem }}
           update: false
-          install: >-
-            git zip
-            mingw-w64-ucrt-x86_64-clang
-            mingw-w64-ucrt-x86_64-binutils
-            mingw-w64-ucrt-x86_64-lld
-            mingw-w64-ucrt-x86_64-cmake
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-pkgconf
-            mingw-w64-ucrt-x86_64-ncurses
-            mingw-w64-ucrt-x86_64-sdl3
-            mingw-w64-ucrt-x86_64-sqlite3
-            mingw-w64-ucrt-x86_64-zlib
-            mingw-w64-ucrt-x86_64-gettext-tools
+          install: git zip
+          pacboy: >-
+            clang:p llvm:p lld:p cmake:p ninja:p pkgconf:p ncurses:p
+            sdl3:p sqlite3:p zlib:p gettext-tools:p
 
       - name: Upstream's source
         run: |
@@ -205,9 +203,9 @@ jobs:
           rm -rf stage/data/mods/Monster_Girls
           # (not ls: under pipefail its status 2 for the missing one ended the step)
           exe=up/cataclysm-bn.exe; [ -f "$exe" ] || exe=up/bin/cataclysm-bn.exe
-          strip -o stage/cataclysm-bn-curses.exe "$exe"
+          llvm-strip -o stage/cataclysm-bn-curses.exe "$exe"
           # the MSYS2 DLLs it needs (ncurses, SDL3, sqlite, zlib, the C++ runtime), beside it
-          ldd stage/cataclysm-bn-curses.exe | awk '$3 ~ /^\/ucrt64\// { print $3 }' | xargs -r -I{} cp {} stage/
+          ldd stage/cataclysm-bn-curses.exe | awk -v p="$MINGW_PREFIX/" 'index($3, p) == 1 { print $3 }' | xargs -r -I{} cp {} stage/
           clang -O2 -s -municode -o stage/cataclysm-bn.exe asciiverse/launcher.c
           cp src/VERSION.txt stage/ 2>/dev/null || true
           cp asciiverse/LICENSE.txt asciiverse/LICENSE-OFL-Terminus-Font.txt README.md PATCHES.md stage/
@@ -229,12 +227,12 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist
-          (cd stage && zip -qr "../dist/$ID-x86_64-pc-windows-msvc.zip" .)
+          (cd stage && zip -qr "../dist/$ID-${{ matrix.target }}.zip" .)
           ls -l dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: x86_64-pc-windows-msvc
+          name: ${{ matrix.target }}
           path: dist/*
 
   release:

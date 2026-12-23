@@ -53,6 +53,10 @@ upstream's Linux curses build of the same release, checked by its sum) and the M
 renderer download (`CATA_WINDOWS_LAVAPIPE=OFF`), both for the graphical
 edition. The DLLs it loads from MSYS2 ship beside it.
 
+Windows ARM64 (from v0.14.0-av.2): the same build on `windows-11-arm`
+in MSYS2 CLANGARM64 (clang, LLVM's C++ library, lld), the same patch,
+zipped as `cataclysm-bn-aarch64-pc-windows-msvc.zip`.
+
 Upstream's Windows curses edition is not a terminal game: on Windows its
 code takes `wincurse.cpp`, which draws in a window of its own (GDI), in
 place of ncurses. `asciiverse/windows-terminal.patch`, applied to the
