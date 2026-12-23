@@ -57,6 +57,18 @@ index c4875f1..787a27c 100644
  #else
      _stream = std::make_unique<std::ifstream>( path, mode );
  #endif
+diff --git a/src/catalua_hooks.h b/src/catalua_hooks.h
+index d3ac5d9..d71200b 100644
+--- a/src/catalua_hooks.h
++++ b/src/catalua_hooks.h
+@@ -4,6 +4,7 @@
+ #include <optional>
+ #include <string>
+ #include <string_view>
++#include <vector>
+ 
+ #include "catalua_sol_fwd.h"
+ 
 diff --git a/src/fstream_utils.h b/src/fstream_utils.h
 index 5324e8e..bfaf8ed 100644
 --- a/src/fstream_utils.h
@@ -88,3 +100,15 @@ index 5324e8e..bfaf8ed 100644
          std::unique_ptr<std::istream> _stream;
          std::unique_ptr<__gnu_cxx::stdio_filebuf<char, std::char_traits<char>>> _buffer;
          FILE *_file = nullptr;
+diff --git a/src/game/flag_trait.h b/src/game/flag_trait.h
+index 38a613e..3e25556 100644
+--- a/src/game/flag_trait.h
++++ b/src/game/flag_trait.h
+@@ -5,6 +5,7 @@
+ 
+ #include <set>
+ #include <string>
++#include <vector>
+ 
+ class JsonObject;
+ 

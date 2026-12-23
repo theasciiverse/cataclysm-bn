@@ -62,7 +62,9 @@ terminal patch): upstream opens files on MinGW through GCC's
 built with libc++, the file wrappers in `fstream_utils.h` and
 `cata_utility.cpp` open a wide `std::filesystem::path` instead, so UTF-8
 paths still go through the wide API. The x64 build (GCC's library) is
-unchanged by it.
+unchanged by it. The same patch adds `#include <vector>` to
+`game/flag_trait.h` and `catalua_hooks.h`, which use `std::vector` but
+got it only through GCC's library.
 
 Upstream's Windows curses edition is not a terminal game: on Windows its
 code takes `wincurse.cpp`, which draws in a window of its own (GDI), in
