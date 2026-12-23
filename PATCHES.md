@@ -56,6 +56,13 @@ edition. The DLLs it loads from MSYS2 ship beside it.
 Windows ARM64 (from v0.14.0-av.2): the same build on `windows-11-arm`
 in MSYS2 CLANGARM64 (clang, LLVM's C++ library, lld), the same patch,
 zipped as `cataclysm-bn-aarch64-pc-windows-msvc.zip`.
+`asciiverse/windows-libcxx.patch` (Windows builds only, after the
+terminal patch): upstream opens files on MinGW through GCC's
+`__gnu_cxx::stdio_filebuf` over `_wfopen`, which LLVM's C++ library lacks;
+built with libc++, the file wrappers in `fstream_utils.h` and
+`cata_utility.cpp` open a wide `std::filesystem::path` instead, so UTF-8
+paths still go through the wide API. The x64 build (GCC's library) is
+unchanged by it.
 
 Upstream's Windows curses edition is not a terminal game: on Windows its
 code takes `wincurse.cpp`, which draws in a window of its own (GDI), in

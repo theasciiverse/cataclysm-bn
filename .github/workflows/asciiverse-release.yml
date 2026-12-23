@@ -166,6 +166,8 @@ jobs:
           # the terminal edition on Windows: ncurses, as on Linux, in place
           # of upstream's wincurse (a window of its own); PATCHES.md
           git -C src apply ../asciiverse/windows-terminal.patch
+          # LLVM's C++ library (CLANGARM64) has no __gnu_cxx::stdio_filebuf; PATCHES.md
+          git -C src apply ../asciiverse/windows-libcxx.patch
 
       - name: Upstream's precompiled shaders
         env:
@@ -189,7 +191,8 @@ jobs:
             -DBACKTRACE=OFF -DLIBBACKTRACE=OFF -DCATA_CCACHE=OFF -DCATA_FORMAT_TARGETS=OFF \
             -DLUA_DOCS_ON_BUILD=OFF -DBUILD_SHADERCROSS=OFF -DCATA_WINDOWS_LAVAPIPE=OFF \
             -DDYNAMIC_LINKING=ON
-          cmake --build build -j4
+          # -k 0: one run shows every file that fails
+          cmake --build build -j4 -- -k 0
           mkdir -p src/lang/mo
           cmake --install build --prefix "$PWD/up"
           ls up

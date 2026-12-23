@@ -1,0 +1,90 @@
+diff --git a/src/cata_utility.cpp b/src/cata_utility.cpp
+index c4875f1..787a27c 100644
+--- a/src/cata_utility.cpp
++++ b/src/cata_utility.cpp
+@@ -5,6 +5,7 @@
+ #include <cmath>
+ #include <cstdio>
+ #include <exception>
++#include <filesystem>
+ #include <fstream>
+ #include <iterator>
+ #include <memory>
+@@ -23,7 +24,7 @@
+ #include "translations.h"
+ #include "units.h"
+ 
+-#if defined (_WIN32) && !defined (_MSC_VER)
++#if defined (_WIN32) && !defined (_MSC_VER) && !defined (_LIBCPP_VERSION)
+ #include <ext/stdio_filebuf.h>
+ #endif
+ 
+@@ -188,7 +189,7 @@ static std::ios_base::openmode cata_ios_mode_to_std( std::ios_base::openmode dir
+     return ret;
+ }
+ 
+-#if defined (_WIN32) && !defined (_MSC_VER)
++#if defined (_WIN32) && !defined (_MSC_VER) && !defined (_LIBCPP_VERSION)
+ // On Linux/MacOS, UTF-8 paths work out of the box, and we pass the string as is.
+ // On Windows, narrow API does not recognize paths encoded with UTF-8,
+ // so we have to jump through hoops to use wide API:
+@@ -281,6 +282,10 @@ cata_ofstream &cata_ofstream::open( const std::string &path )
+ 
+ #if defined (_MSC_VER)
+     _stream = std::make_unique<std::ofstream>( utf8_to_wstr( path ), mode );
++#elif defined (_WIN32)
++    // Asciiverse: LLVM's libc++ (MSYS2 CLANGARM64) has no __gnu_cxx::stdio_filebuf;
++    // a wide std::filesystem::path opens UTF-8 paths through the wide API
++    _stream = std::make_unique<std::ofstream>( std::filesystem::path( utf8_to_wstr( path ) ), mode );
+ #else
+     _stream = std::make_unique<std::ofstream>( path, mode );
+ #endif
+@@ -340,7 +345,7 @@ std::ostream *cata_ofstream::operator->()
+     return &*_stream;
+ }
+ 
+-#if defined (_WIN32) && !defined (_MSC_VER)
++#if defined (_WIN32) && !defined (_MSC_VER) && !defined (_LIBCPP_VERSION)
+ 
+ cata_ifstream &cata_ifstream::operator=( cata_ifstream &&x )
+ noexcept
+@@ -404,6 +409,8 @@ cata_ifstream &cata_ifstream::open( const std::string &path )
+ 
+ #if defined (_MSC_VER)
+     _stream = std::make_unique<std::ifstream>( utf8_to_wstr( path ), mode );
++#elif defined (_WIN32)
++    _stream = std::make_unique<std::ifstream>( std::filesystem::path( utf8_to_wstr( path ) ), mode );
+ #else
+     _stream = std::make_unique<std::ifstream>( path, mode );
+ #endif
+diff --git a/src/fstream_utils.h b/src/fstream_utils.h
+index 5324e8e..bfaf8ed 100644
+--- a/src/fstream_utils.h
++++ b/src/fstream_utils.h
+@@ -7,7 +7,7 @@
+ 
+ #include "cata_arena.h"
+ 
+-#if defined (_WIN32) && !defined (_MSC_VER)
++#if defined (_WIN32) && !defined (_MSC_VER) && !defined (_LIBCPP_VERSION)
+ namespace __gnu_cxx
+ {
+ template<typename _CharT, typename _Traits >
+@@ -53,7 +53,7 @@ struct cata_ofstream {
+ 
+     private:
+         cata_ios_mode _mode = cata_ios_mode::none;
+-#if defined (_WIN32) && !defined (_MSC_VER)
++#if defined (_WIN32) && !defined (_MSC_VER) && !defined (_LIBCPP_VERSION)
+         std::unique_ptr<std::ostream> _stream;
+         std::unique_ptr<__gnu_cxx::stdio_filebuf<char, std::char_traits<char>>> _buffer;
+         FILE *_file = nullptr;
+@@ -89,7 +89,7 @@ struct cata_ifstream {
+ 
+     private:
+         cata_ios_mode _mode = cata_ios_mode::none;
+-#if defined (_WIN32) && !defined (_MSC_VER)
++#if defined (_WIN32) && !defined (_MSC_VER) && !defined (_LIBCPP_VERSION)
+         std::unique_ptr<std::istream> _stream;
+         std::unique_ptr<__gnu_cxx::stdio_filebuf<char, std::char_traits<char>>> _buffer;
+         FILE *_file = nullptr;
